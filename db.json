@@ -1,0 +1,5 @@
+{
+  "people": [
+    { "id": 1, "name": "Jojo", "age": 23, "city": "Delhi" }
+  ]
+}
