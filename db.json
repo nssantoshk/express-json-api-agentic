@@ -1,0 +1,16 @@
+{
+  "people": [
+    {
+      "id": 1,
+      "name": "Alice",
+      "age": 28,
+      "city": "Seattle"
+    },
+    {
+      "id": 2,
+      "name": "Bob",
+      "age": 34,
+      "city": "Austin"
+    }
+  ]
+}
