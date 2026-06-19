@@ -1,8 +1,9 @@
 import { Router } from "express";
-import { getPeopleController } from "../controllers/peopleController";
+import { createPeopleController, getPeopleController } from "../controllers/peopleController";
 
 const peopleRouter = Router();
 
 peopleRouter.get("/", getPeopleController);
+peopleRouter.post("/", createPeopleController);
 
 export default peopleRouter;

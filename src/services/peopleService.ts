@@ -8,26 +8,26 @@ export interface Person {
   city: string;
 }
 
+export interface NewPersonInput {
+  name: string;
+  age: number;
+  city: string;
+}
+
 interface DbData {
   people?: Person[];
 }
 
-export async function getAllPeople(): Promise<Person[]> {
-  const dbPath = path.join(process.cwd(), "db.json");
+function getDbPath(): string {
+  return path.join(process.cwd(), "db.json");
+}
+
+async function readDbData(): Promise<DbData | Person[]> {
+  const dbPath = getDbPath();
 
   try {
     const rawData = await fs.readFile(dbPath, "utf-8");
-    const parsedData: DbData | Person[] = JSON.parse(rawData);
-
-    if (Array.isArray(parsedData)) {
-      return parsedData;
-    }
-
-    if (!parsedData.people || !Array.isArray(parsedData.people)) {
-      throw new Error("Invalid db.json format. Expected a 'people' array.");
-    }
-
-    return parsedData.people;
+    return JSON.parse(rawData) as DbData | Person[];
   } catch (error: unknown) {
     if (error instanceof SyntaxError) {
       throw new Error("db.json contains invalid JSON.");
@@ -47,5 +47,51 @@ export async function getAllPeople(): Promise<Person[]> {
     }
 
     throw new Error("Failed to read people data from db.json.");
+  }
+}
+
+function extractPeople(parsedData: DbData | Person[]): Person[] {
+  if (Array.isArray(parsedData)) {
+    return parsedData;
+  }
+
+  if (!parsedData.people || !Array.isArray(parsedData.people)) {
+    throw new Error("Invalid db.json format. Expected a 'people' array.");
+  }
+
+  return parsedData.people;
+}
+
+export async function getAllPeople(): Promise<Person[]> {
+  const parsedData = await readDbData();
+
+  return extractPeople(parsedData);
+}
+
+export async function createPerson(newPersonInput: NewPersonInput): Promise<Person> {
+  const parsedData = await readDbData();
+  const people = extractPeople(parsedData);
+
+  const nextId = people.reduce((maxId, person) => Math.max(maxId, person.id), 0) + 1;
+
+  const createdPerson: Person = {
+    id: nextId,
+    name: newPersonInput.name,
+    age: newPersonInput.age,
+    city: newPersonInput.city
+  };
+
+  const updatedPeople = [...people, createdPerson];
+  const dbPath = getDbPath();
+
+  try {
+    await fs.writeFile(dbPath, JSON.stringify({ people: updatedPeople }, null, 2), "utf-8");
+    return createdPerson;
+  } catch (error: unknown) {
+    if (error instanceof Error) {
+      throw new Error(error.message);
+    }
+
+    throw new Error("Failed to write people data to db.json.");
   }
 }
